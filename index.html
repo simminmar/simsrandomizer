@@ -1,0 +1,1852 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sims Randomizer</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Montserrat -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Canvas Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Montserrat', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <style>
+        *, *::before, *::after { font-family: 'Montserrat', sans-serif !important; }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(156, 163, 175, 0.4);
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(156, 163, 175, 0.7);
+        }
+        .pointer-shadow {
+            filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.35));
+        }
+        @keyframes pulse-scale {
+            0%, 100% { transform: translate(-50%, -50%) scale(1); }
+            50% { transform: translate(-50%, -50%) scale(1.06); }
+        }
+        .spin-btn-idle:hover {
+            animation: pulse-scale 1.5s infinite ease-in-out;
+        }
+    
+        .page-view { display:none; }
+        .page-view.active { display:flex; }
+        .landing-card { transition: transform .18s ease, box-shadow .18s ease; }
+        .landing-card:hover { transform: translateY(-3px); box-shadow: 0 16px 35px rgba(0,0,0,.09); }
+    </style>
+</head>
+<body class="bg-[#F5F4F1] text-slate-800 dark:bg-neutral-950 dark:text-neutral-100 font-sans min-h-screen flex flex-col transition-colors duration-200 selection:bg-[#72C78B] selection:text-white">
+    <!-- Pop-Up de Bienvenida -->
+    <div id="welcomePage" class="fixed inset-0 z-50 flex items-center justify-center px-5 py-8 bg-slate-950/60 backdrop-blur-sm">
+        <div class="w-full max-w-xl rounded-3xl bg-white dark:bg-neutral-900 border border-[#DEDCD6] dark:border-neutral-800 shadow-2xl p-7 sm:p-10 text-center">
+            <div class="mx-auto mb-5 flex items-center justify-center">
+                <svg class="w-14 h-14 drop-shadow-sm" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <polygon points="32,3 14,32 25,32" fill="#34d399"/><polygon points="32,3 25,32 39,32" fill="#a7f3d0"/><polygon points="32,3 39,32 50,32" fill="#10b981"/><polygon points="14,32 25,32 32,61" fill="#10b981"/><polygon points="25,32 39,32 32,61" fill="#34d399"/><polygon points="39,32 50,32 32,61" fill="#059669"/><polygon points="32,3 14,32 32,61 50,32" stroke="#047857" stroke-width="1.5" stroke-linejoin="round"/>
+                </svg>
+            </div>
+            <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white mb-6">Sims <span class="text-[#72C78B]">Randomizer</span></h1>
+            <p class="text-base sm:text-lg leading-relaxed text-slate-700 dark:text-neutral-300 mb-7">Hi there!<br><br>This is a fan-project for <strong>The Sims 4</strong> created to help come up with ideas for Sims creation and gameplay, using the game's personalization options.<br></p>
+            <button id="btnWelcomeContinue" type="button" class="inline-flex items-center justify-center gap-2 rounded-xl bg-[#72C78B] hover:bg-[#62B97B] text-white font-extrabold px-7 py-3.5 shadow-md transition active:scale-[.98]">Happy simming!</button>
+        </div>
+    </div>
+
+
+    <!-- Barra Superior -->
+    <header id="globalHeader" style="display:none" class="bg-white dark:bg-neutral-900 border-b border-[#DEDCD6] dark:border-neutral-800 sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 min-h-16 py-2.5 flex flex-wrap items-center justify-between gap-3">
+            <!-- Logo Plumbob y Título -->
+            <div class="flex items-center gap-3">
+                <!-- Plumbob SVG facetado estilo The Sims 4 sobre fondo transparente -->
+                <svg class="w-9 h-9 drop-shadow-sm shrink-0" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <!-- Mitad superior izquierda -->
+                    <polygon points="32,3 14,32 25,32" fill="#34d399"/>
+                    <!-- Mitad superior central -->
+                    <polygon points="32,3 25,32 39,32" fill="#a7f3d0"/>
+                    <!-- Mitad superior derecha -->
+                    <polygon points="32,3 39,32 50,32" fill="#10b981"/>
+                    <!-- Mitad inferior izquierda -->
+                    <polygon points="14,32 25,32 32,61" fill="#10b981"/>
+                    <!-- Mitad inferior central -->
+                    <polygon points="25,32 39,32 32,61" fill="#34d399"/>
+                    <!-- Mitad inferior derecha -->
+                    <polygon points="39,32 50,32 32,61" fill="#059669"/>
+                    <!-- Contorno sutil -->
+                    <polygon points="32,3 14,32 32,61 50,32" stroke="#047857" stroke-width="1.5" stroke-linejoin="round"/>
+                </svg>
+                <div>
+                    <h1 class="font-extrabold text-lg tracking-tight leading-tight text-slate-900 dark:text-white">
+                        Sims <span class="text-[#72C78B]">Randomizer</span>
+                    </h1>
+                </div>
+            </div>
+
+            
+            <!-- Controles Globales -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <div id="soundDivider" class="h-5 w-px bg-slate-200 dark:bg-neutral-700 mx-0.5"></div>
+
+                <!-- Botón Sonido -->
+                <div id="soundControl">
+                <button id="btnToggleSound" title="Toggle sound" class="p-2.5 rounded-xl bg-[#EAE8E3] dark:bg-neutral-800 text-slate-700 dark:text-neutral-200 hover:bg-[#DEDBD5] dark:hover:bg-neutral-700 transition">
+                    <!-- Icono sonido activo -->
+                    <svg id="iconSoundOn" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"></path>
+                    </svg>
+                    <!-- Icono sonido mute -->
+                    <svg id="iconSoundOff" class="w-5 h-5 hidden text-rose-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"></path>
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2"></path>
+                    </svg>
+                </button>
+                </div>
+
+                <!-- Botón Tema Claro/Oscuro -->
+                <button id="btnToggleTheme" title="Toggle light/dark theme" class="p-2.5 rounded-xl bg-[#EAE8E3] dark:bg-neutral-800 text-slate-700 dark:text-neutral-200 hover:bg-[#DEDBD5] dark:hover:bg-neutral-700 transition">
+                    <svg id="iconMoon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>
+                    </svg>
+                    <svg id="iconSun" class="w-5 h-5 hidden text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>
+                    </svg>
+                </button>
+                <!-- Information / feedback button -->
+                <button id="btnContactInfo" title="Project information and feedback" aria-label="Project information and feedback" class="p-2.5 rounded-xl bg-[#EAE8E3] dark:bg-neutral-800 text-slate-700 dark:text-neutral-200 hover:bg-[#DEDBD5] dark:hover:bg-neutral-700 transition" style="display:none">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                        <circle cx="12" cy="12" r="9" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 11v5m0-8h.01" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Index -->
+    <section id="optionsPage" class="page-view active min-h-screen flex-col items-center px-5 py-12 sm:py-16 bg-[#F5F4F1] dark:bg-neutral-950">
+        <div class="w-full max-w-4xl">
+            <div class="text-center mb-9">
+                <h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white">Where to begin?</h2>
+                <p class="mt-3 text-slate-500 dark:text-neutral-400">Select a category to open its randomizer.</p>
+            </div>
+            <div id="optionsCards" class="flex flex-col gap-8"></div>
+        </div>
+    </section>
+
+    <div id="randomizerPage" class="flex flex-col min-h-screen" style="display:none">
+
+
+
+    <!-- Contenedor Principal -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- COLUMNA IZQUIERDA / CENTRAL: Selector de Modo + Wheel / Selección Rápida -->
+        <section class="lg:col-span-7 flex flex-col items-center bg-white dark:bg-neutral-900 rounded-2xl border border-[#DEDCD6] dark:border-neutral-800 shadow-sm p-5 sm:p-6">
+            <!-- Título de la lista activa (Solo lectura) -->
+            <div class="w-full text-center mb-4">
+                <h2 id="activeListTitle" class="font-extrabold text-xl sm:text-2xl text-slate-900 dark:text-white truncate px-2">
+                    Loading list...
+                </h2>
+            </div>
+
+            <!-- Pestañas para alternar entre Modo Spin y Modo Click -->
+            <div class="w-full max-w-xs grid grid-cols-2 p-1 bg-[#EAE8E3] dark:bg-neutral-800 rounded-xl text-xs font-bold mb-5">
+                <button id="tabModeWheel" type="button" class="py-2 px-3 rounded-lg bg-white dark:bg-neutral-700 text-slate-900 dark:text-white shadow-sm transition flex items-center justify-center gap-1.5">
+                    <span class="text-base leading-none" aria-hidden="true">🎡</span>
+                    <span>Spin</span>
+                </button>
+                <button id="tabModeQuick" type="button" class="py-2 px-3 rounded-lg text-slate-500 dark:text-neutral-400 hover:text-slate-800 dark:hover:text-neutral-200 transition flex items-center justify-center gap-1.5">
+                    <span class="text-base leading-none" aria-hidden="true">✨</span>
+                    <span>Click</span>
+                </button>
+            </div>
+
+            <!-- SECCIÓN A: RULETA -->
+            <div id="sectionWheelMode" class="w-full flex flex-col items-center">
+                <!-- Contenedor Cuadrado Responsivo del Canvas -->
+                <div id="wheelWrapper" class="relative w-full max-w-[390px] aspect-square flex items-center justify-center my-1 select-none">
+                    <!-- Canvas de la ruleta -->
+                    <canvas id="wheelCanvas" class="w-full h-full rounded-full"></canvas>
+
+                    <!-- Puntero / Indicador Fijo en el borde derecho -->
+                    <div class="absolute right-[-10px] sm:right-[-14px] top-1/2 -translate-y-1/2 z-10 pointer-events-none pointer-shadow">
+                        <svg width="38" height="38" viewBox="0 0 40 40" fill="none">
+                            <path d="M2 20L36 4V36L2 20Z" fill="#111111" stroke="#FFFFFF" stroke-width="2.5" stroke-linejoin="round"/>
+                        </svg>
+                    </div>
+
+                    <!-- Botón central -->
+                    <button
+                        id="btnSpin"
+                        type="button"
+                        aria-label="Spin wheel"
+                        title="Spin wheel"
+                        class="spin-btn-idle absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-20 w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-black dark:bg-black text-white font-extrabold text-sm sm:text-base tracking-wider uppercase shadow-xl border-4 border-white dark:border-neutral-800 flex flex-col items-center justify-center cursor-pointer active:scale-95 transition disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                        </button>
+                </div>
+
+                <!-- Atajo de teclado sutil -->
+                <div class="mt-4 hidden sm:flex items-center justify-center text-xs text-slate-500 dark:text-neutral-400">
+                    <span>Press <kbd class="px-1.5 py-0.5 bg-[#EAE8E3] dark:bg-neutral-800 rounded border border-[#D3D0C9] dark:border-neutral-700 font-sans text-[11px]">Space</kbd> or the center to spin</span>
+                </div>
+            </div>
+
+            <!-- SECCIÓN B: BOTÓN -->
+            <div id="sectionQuickMode" class="hidden w-full flex-col items-center justify-center py-4 sm:py-6">
+                <div class="w-full max-w-md rounded-2xl bg-[#F5F4F1] dark:bg-neutral-800/70 border border-[#DEDCD6]/80 dark:border-neutral-700/80 p-6 sm:p-8 text-center flex flex-col items-center gap-6">
+                    <!-- Recuadro blanco inicialmente oculto; aparece al presionar Randomize -->
+                    <div id="quickResultBox" class="hidden w-full min-h-[112px] rounded-2xl bg-white dark:bg-neutral-900 border-2 border-[#72C78B] dark:border-[#72C78B]/50 flex-col items-center justify-center p-5 shadow-md transition-all duration-300 opacity-0 scale-95">
+                        <p id="quickResultText" class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white break-words transition-all"></p>
+                    </div>
+
+                    <button
+                        id="btnQuickPick"
+                        type="button"
+                        class="w-full py-4 px-6 rounded-2xl bg-[#72C78B] hover:bg-[#72C78B] text-white font-extrabold text-base sm:text-lg tracking-wide shadow-lg shadow-[#72C78B]/20 active:scale-[0.98] transition flex items-center justify-center gap-2.5 disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                        </svg>
+                        <span>Randomize</span>
+                    </button>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- COLUMNA DERECHA: Panel de Items -->
+        <aside class="lg:col-span-5 bg-white dark:bg-neutral-900 rounded-2xl border border-[#DEDCD6] dark:border-neutral-800 shadow-sm p-5 flex flex-col gap-4">
+            <div class="flex items-center justify-between border-b border-slate-100 dark:border-neutral-800 pb-3">
+                <h2 class="font-bold text-sm uppercase tracking-wider text-slate-500 dark:text-neutral-400 flex items-center gap-2">
+                    <svg class="w-4 h-4 text-slate-500 dark:text-neutral-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 10h16M4 14h16M4 18h16"></path>
+                    </svg>
+                    Options
+                </h2>
+                <span id="sidebarCountBadge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-[#EAE8E3] dark:bg-neutral-800 text-slate-600 dark:text-neutral-300">
+                    0
+                </span>
+            </div>
+
+            <!-- Lista limpia de solo lectura -->
+            <ul id="readonlyItemsList" class="flex flex-col divide-y divide-slate-100 dark:divide-neutral-800/80 max-h-[460px] overflow-y-auto pr-1">
+                <!-- Renderizado dinámicamente -->
+            </ul>
+        </aside>
+
+    </main>
+
+    <!-- CONTACT / FEEDBACK -->
+    <div id="contactModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm transition-opacity">
+        <div class="bg-white dark:bg-neutral-900 border border-[#DEDCD6] dark:border-neutral-800 rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl text-center">
+            <p class="text-base sm:text-lg leading-relaxed text-slate-700 dark:text-neutral-300">Want to know more about the project and its development? Found an error? Have an idea for a new list?<br><br>You can see the project's page <a href="https://github.com/simminmar/simsrandomizer" target="_blank" rel="noopener noreferrer" class="font-semibold underline decoration-[#72C78B] underline-offset-2 hover:text-[#72C78B]">here</a> or contact me via <a href="https://simminmar.tumblr.com" target="_blank" rel="noopener noreferrer" class="font-semibold underline decoration-[#72C78B] underline-offset-2 hover:text-[#72C78B]">tumblr</a>!</p>
+            <button id="btnContactClose" type="button" class="mt-6 w-full py-3 px-5 rounded-xl bg-[#72C78B] hover:bg-[#62B97B] text-white font-semibold text-sm shadow-md transition">OK</button>
+        </div>
+    </div>
+
+
+    <!-- MODAL DE GANADOR DE LA RULETA -->
+    <div id="winnerModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm transition-opacity">
+        <div class="bg-white dark:bg-neutral-900 border border-[#DEDCD6] dark:border-neutral-800 rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl text-center transform transition-all scale-100">
+            <h3 id="winnerText" class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white break-words my-2 px-2">
+                Winner
+            </h3>
+
+            <div class="mt-6">
+                <button id="btnWinnerClose" type="button" class="w-full py-3 px-5 rounded-xl bg-[#72C78B] hover:bg-[#72C78B] text-white font-semibold text-sm shadow-md shadow-[#72C78B]/20 transition">
+                    OK
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- NOTIFICACIÓN FLOTANTE -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 pointer-events-none opacity-0 translate-y-3 transition-all duration-300 bg-slate-900 dark:bg-white text-white dark:text-neutral-900 px-4 py-2.5 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2">
+        <span id="toastMessage">Mensaje</span>
+    </div>
+
+    <div class="w-full px-4 sm:px-6 pt-8 pb-8 flex justify-center">
+        <button id="btnBackOptions" type="button" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold text-slate-500 hover:text-slate-800 dark:text-neutral-400 dark:hover:text-white transition">← Back</button>
+    </div>
+
+    </div><!-- /randomizerPage -->
+
+    <script>
+        /**
+         * ============================================================================
+         * REPOSITORIO DE LISTAS 
+         * ============================================================================
+         * Cada lista requiere un `id` único, un `name` (nombre visible en INDEX)
+         * y un arreglo `items` con las opciones a sortear.
+         */
+        const LISTAS_ADMIN = [
+            {
+                id: 'sims-mundos',
+                name: 'Worlds',
+                items: [
+                    'Willow Creek',
+                    'Oasis Springs',
+                    'Newcrest',
+                    'Magnolia Promenade',
+                    'Windenburg',
+                    'San Myshuno',
+                    'Forgotten Hollow',
+                    'Brindleton Bay',
+                    'Del Sol Valley',
+                    'Strangerville',
+                    'Sulani',
+                    'Glimmerbrook',
+                    'Britechester',
+                    'Evergreen Harbor',
+                    'Mt. Komorebi',
+                    'Henford-on-Bagley',
+                    'Moonwood Mill',
+                    'Copperdale',
+                    'San Sequoia',
+                    'Chestnut Ridge',
+                    'Tomarang',
+                    'Ciudad Enamorada',
+                    'Ravenwood',
+                    'Nordhaven',
+                    'Innisgreen',
+                    'Gibbi Point',
+                    'Ondarion'
+                ]
+            },
+            {
+                id: 'sims-carreras',
+                name: 'Careers',
+                items: [
+                    'Actor',
+                    'Detective',
+                    'Doctor',
+                    'Interior Decorator',
+                    'Naturopath: Apothe-curist',
+                    'Naturopath: Lifestyle Coaching',
+                    'Noble',
+                    'Reaper',
+                    'Scientist',
+                    'Astronaut: Space Ranger',
+                    'Astronaut: Interstellar Smuggler',
+                    'Athlete: Professional Athlete',
+                    'Athlete: Bodybuilder',
+                    'Business: Management',
+                    'Business: Investor',
+                    'Civil Designer: Green Technician',
+                    'Civil Designer: Civic Planner',
+                    'Conservationist: Environmental Manager',
+                    'Conservationist: Marine Biologist',
+                    'Criminal: Boss',
+                    'Criminal: Oracle',
+                    'Critic: Arts Critic',
+                    'Critic: Food Critic',
+                    'Culinary: Chef',
+                    'Culinary: Mixologist',
+                    'Education: Administrator',
+                    'Education: Professor',
+                    'Engineer: Computer Engineer',
+                    'Engineer: Mechanical Engineer',
+                    'Entertainment: Musician',
+                    'Entertainment: Comedian',
+                    'Freelancer: Crafter',
+                    'Freelancer: Digital Artist',
+                    'Freelancer: Fashion Photographer',
+                    'Freelancer: Paranormal Investigator',
+                    'Freelancer: Programmer',
+                    'Freelancer: Writer',
+                    'Gardener: Botanist',
+                    'Gardener: Floral Designer',
+                    'Law: Judge',
+                    'Law: Private Attorney',
+                    'Military: Officer',
+                    'Military: Covert Operator',
+                    'Painter: Master of the Real',
+                    'Painter: Patron of the Arts',
+                    'Park Worker: Park Ranger',
+                    'Park Worker: Park Counselor',
+                    'Politician: Politician',
+                    'Politician: Charity Organizer',
+                    'Romance Consultant: Relationship Counselor',
+                    'Romance Consultant: Matchmaker',
+                    'Salaryperson: Expert',
+                    'Salaryperson: Supervisor',
+                    'Secret Agent: Diamond Agent',
+                    'Secret Agent: Villain',
+                    'Social Media: Internet Personality',
+                    'Social Media: Public Relations',
+                    'Style Influencer: Trend Setter',
+                    'Style Influencer: Stylist',
+                    'Tech Guru: eSport Gamer',
+                    'Tech Guru: Start-up Entrepreneur',
+                    'Undertaker: Mortician',
+                    'Undertaker: Funeral Director',
+                    'Writer: Author',
+                    'Writer: Journalist',
+                    'Babysitter',
+                    'Barista',
+                    'Diver',
+                    'Fastfood Employee',
+                    'Fisherman',
+                    'Handyperson',
+                    'Lifeguard',
+                    'Manual Laborer',
+                    'Retail Employee',
+                    'Simfluencer',
+                    'Video Game Streamer'
+                ]
+            },
+            {
+                id: 'sims-extracurriculares',
+                name: 'After School Activities',
+                items: [
+                    'Cheer Team Member',
+                    'Chess Team Member',
+                    'Computer Team Member',
+                    'Drama Club',
+                    'Football Team Member',
+                    'Scout'
+                ]
+            },
+            {
+                id: 'sims-aspiraciones',
+                name: 'Aspirations',
+                items: [
+                    'Friend of the Animals',
+                    'Extreme Sports Enthusiast',
+                    'Bodybuilder',
+                    'Championship Rider',
+                    'Master Actor',
+                    'Painter Extraordinaire',
+                    'Bestselling Author',
+                    'Musical Genius',
+                    'Lord of the Knits',
+                    'Master Maker',
+                    'Public Enemy',
+                    'Chief of Mischief',
+                    'Social Puppeteer',
+                    'Seeker of Secrets',
+                    'Villainous Valentine',
+                    'Fairy Stories',
+                    'Super Parent',
+                    'Successful Lineage',
+                    'Big Happy Family',
+                    'Vampire Family',
+                    'Appliance Wiz',
+                    'Master Chef',
+                    'Master Mixologist',
+                    'Expert Nectar Maker',
+                    'Fabulously Wealthy',
+                    'Mansion Baron',
+                    'Five-Star Property Owner',
+                    'Market Magnate',
+                    'Master Vampire',
+                    'Renaissance Sim',
+                    'Archaeology Scholar',
+                    'Computer Whiz',
+                    'Elixir Enthusiast',
+                    'Nerd Brain',
+                    'Master Mentor',
+                    'Spellcraft & Sorcery',
+                    'Ghost Historian',
+                    'Academic',
+                    'StrangerVille Mystery',
+                    'Mt. Komorebi Sightseer',
+                    'Fabulously Filthy',
+                    'Perfectly Pristine',
+                    'City Native',
+                    'Beach Life',
+                    'Fount of Tomorani Knowledge',
+                    'Serial Romantic',
+                    'Paragon Partner',
+                    'Romantic Explorer',
+                    'Soulmate',
+                    'Country Caretaker',
+                    'Outdoor Enthusiast',
+                    'Nature Nomad',
+                    'Purveyor of Potions',
+                    'Freelance Botanist',
+                    'Angling Ace',
+                    'Critter Hunter',
+                    'The Curator',
+                    'Jungle Explorer',
+                    'Crystal Crafter',
+                    'Eco Innovator',
+                    'Esteem Entrepreneur',
+                    'Discerning Dweller',
+                    'Neighbourhood Confidante',
+                    'World-Famous Celebrity',
+                    'Leader of the Pack',
+                    'Joke Star',
+                    'Friend of the World',
+                    'Party Animal',
+                    'Good Vampire',
+                    'Good VS Order',
+                    'Galactic Privateer',
+                    'Inner Peace',
+                    'Zen Guru',
+                    'Self Care Specialist',
+                    'Werewolf Initiate'
+                ]
+            },
+            {
+                id: 'sims-rasgos',
+                name: 'Traits',
+                items: [
+                    'Ambitious',
+                    'Cheerful',
+                    'Childish',
+                    'Clumsy',
+                    'Creative',
+                    'Erratic',
+                    'Genius',
+                    'Gloomy',
+                    'Goofball',
+                    'High-Maintenance',
+                    'Hot-Headed',
+                    'Lovebug',
+                    'Paranoid',
+                    'Practice Makes Perfect',
+                    'Romantic',
+                    'Romantically Reserved',
+                    'Self-Assured',
+                    'Squeamish',
+                    'Unflirty',
+                    'Art Lover',
+                    'Bookworm',
+                    'Dance Machine',
+                    'Foodie',
+                    'Geek',
+                    'Loves Outdoors',
+                    'Maker',
+                    'Music Lover',
+                    'Recycle Disciple',
+                    'Active',
+                    'Adventurous',
+                    'Chased by Death',
+                    'Child of the Islands',
+                    'Child of the Ocean',
+                    'Child of the Village',
+                    'Competitive',
+                    'Disruptive',
+                    'Freegan',
+                    'Glutton',
+                    'Green Fiend',
+                    'Kleptomaniac',
+                    'Lactose Intolerant',
+                    'Lazy',
+                    'Macabre',
+                    'Materialistic',
+                    'Mystical',
+                    'Neat',
+                    'Overachiever',
+                    'Perfectionist',
+                    'Rancher',
+                    'Skeptical',
+                    'Slob',
+                    'Vegetarian',
+                    'Animal Enthusiast',
+                    'Bro',
+                    'Cat Lover',
+                    'Cringe',
+                    'Dog Lover',
+                    'Evil',
+                    'Family-Oriented',
+                    'Generous',
+                    'Good',
+                    'Hates Children',
+                    'Horse Lover',
+                    'Idealist',
+                    'Insider',
+                    'Jealous',
+                    'Loner',
+                    'Loyal',
+                    'Mean',
+                    'Noncommittal',
+                    'Nosy',
+                    'Outgoing',
+                    'Party Animal',
+                    'Plant Lover',
+                    'Proper',
+                    'Self-Absorbed',
+                    'Shady',
+                    'Snob',
+                    'Socially Awkward'
+                ]
+            },
+            {
+                id: 'sims-rasgos-bebes',
+                name: 'Infant Traits',
+                items: [
+                    'Calm',
+                    'Cautious',
+                    'Intense',
+                    'Sensitive',
+                    'Sunny',
+                    'Wiggly'
+                ]
+            },
+            {
+                id: 'sims-rasgos-infantes',
+                name: 'Toddler Traits',
+                items: [
+                    'Angelic',
+                    'Charmer',
+                    'Clingy',
+                    'Fussy',
+                    'Independent',
+                    'Inquisitive',
+                    'Silly',
+                    'Wild'
+                ]
+            },
+            {
+                id: 'sims-rasgos-perros',
+                name: 'Dog Traits',
+                items: [
+                    'Active',
+                    'Adventurous',
+                    'Aggressive',
+                    'Couch Potato',
+                    'Friendly',
+                    'Glutton',
+                    'Hairy',
+                    'Hunter',
+                    'Independent',
+                    'Jumpy',
+                    'Loyal',
+                    'Playful',
+                    'Sleuth',
+                    'Smart',
+                    'Stubborn',
+                    'Troublemaker',
+                    'Vocal'
+                ]
+            },
+            {
+                id: 'sims-rasgos-gatos',
+                name: 'Cat Traits',
+                items: [
+                    'Affectionate',
+                    'Aloof',
+                    'Clever',
+                    'Curious',
+                    'Fluffy',
+                    'Free Spirit',
+                    'Friendly',
+                    'Frisky',
+                    'Glutton',
+                    'Lazy',
+                    'Mischievous',
+                    'Playful',
+                    'Prowler',
+                    'Skittish',
+                    'Spoiled',
+                    'Talkative',
+                    'Territorial'
+                ]
+            },
+            {
+                id: 'sims-rasgos-caballos',
+                name: 'Horse Traits',
+                items: [
+                    'Aggressive',
+                    'Brave',
+                    'Defiant',
+                    'Energetic',
+                    'Fearful',
+                    'Free Spirit',
+                    'Friendly',
+                    'Independent',
+                    'Intelligent',
+                    'Mellow',
+                    'Needy'
+                ]
+            },
+            {
+                id: 'sims-tipo',
+                name: 'Type of Sim',
+                items: [
+                    'Sim',
+                    'Alien',
+                    'Vampire',
+                    'Merfolk',
+                    'Spellcaster',
+                    'Werewolf',
+                    'Fairy'
+                ]
+            },
+            {
+                id: 'sims-muertes',
+                name: 'Cause of Death',
+                items: [
+                    'Consumed by the Mother',
+                    'Death by Anger',
+                    'Death by Beetles',
+                    'Death by Being Crushed by a Murphy Bed',
+                    'Death by Being Swarmed by Flies',
+                    'Death by Broken Heart',
+                    'Death by Cow Plant',
+                    'Death by Cuckoo Malfunction',
+                    'Death by Drowning',
+                    'Death by Electrocution',
+                    'Death by Embarrassment',
+                    'Death by Falling from Heights',
+                    'Death by Fire',
+                    'Death by Freezing',
+                    'Death by Hunger',
+                    'Death by Killer Chicken',
+                    'Death by Killer Rabbit',
+                    'Death by Laughter',
+                    'Death by Lightning',
+                    'Death by Meteorite',
+                    'Death by Mold',
+                    'Death by Murder of Crows',
+                    'Death by Overexertion',
+                    'Death by Overheating',
+                    'Death by Poison',
+                    'Death by Pufferfish',
+                    'Death by Rabid Rodent Fever',
+                    'Death by Steam',
+                    'Death by Stink Capsule',
+                    'Death by Urban Myth',
+                    'Death by Vending Machine'
+                ]
+            },
+            {
+                id: 'sims-preferencias-actividades',
+                name: 'Likes & Dislikes: Hobbies & Skills',
+                items: [
+                    'Acting',
+                    'Apothecary',
+                    'Archery',
+                    'Baking',
+                    'Bowling',
+                    'Comedy',
+                    'Computers',
+                    'Cooking',
+                    'Cross-stitch',
+                    'DJ Mixing',
+                    'Dancing',
+                    'Diving',
+                    'Entomology',
+                    'Fishing',
+                    'Fitness',
+                    'Gardening',
+                    'Gemology',
+                    'Guitar',
+                    'Handiness',
+                    'Horse Riding',
+                    'Knitting',
+                    'Media Production',
+                    'Mischief',
+                    'Mixology',
+                    'Natural Living',
+                    'Nectar Making',
+                    'Painting',
+                    'Papercrafting',
+                    'Phones',
+                    'Photography',
+                    'Piano',
+                    'Pipe Organ',
+                    'Pottery',
+                    'Programming',
+                    'Research & Debate',
+                    'Robotics',
+                    'Rock Climbing',
+                    'Rocket Science',
+                    'Romance',
+                    'Singing',
+                    'Skiing',
+                    'Snowboarding',
+                    'Swordsmanship',
+                    'Tattooing',
+                    'Thanatology',
+                    'Video Gaming',
+                    'Violin',
+                    'Wellness',
+                    'Writing'
+                ]
+            },
+            {
+                id: 'sims-preferencias-conversaciones',
+                name: 'Likes & Dislikes: Conversation Topics',
+                items: [
+                    'Affection',
+                    'Arguments',
+                    'Complaints',
+                    'Compliments',
+                    'Deception',
+                    'Deep Thoughts',
+                    'Discussing Hobbies',
+                    'Discussing Interests',
+                    'Flirtation',
+                    'Gossip',
+                    'Jokes',
+                    'Malicious Interactions',
+                    'Physical Intimacy',
+                    'Potty Humor',
+                    'Pranks',
+                    'Silly Behavior',
+                    'Small Talk',
+                    'Stories'
+                ]
+            },
+            {
+                id: 'sims-preferencias-decoracion',
+                name: 'Likes & Dislikes: Décor',
+                items: [
+                    'Art Deco Décor',
+                    'Basics Décor',
+                    'Boho Décor',
+                    'Contemporary Décor',
+                    'Cosmolux Décor',
+                    'Cute Décor',
+                    'Farmhouse Décor',
+                    'French Country Décor',
+                    'Garden Décor',
+                    'Industrial Décor',
+                    'Island Décor',
+                    'Luxe Décor',
+                    'Mid Century Décor',
+                    'Mission Décor',
+                    'Modern Décor',
+                    'Patio Décor',
+                    'Queen Anne Décor',
+                    'Shabby Décor',
+                    'Storybook Décor',
+                    'Suburban Contemporary Décor',
+                    'Vintage Décor'
+                ]
+            },
+            {
+                id: 'sims-preferencias-ropa',
+                name: 'Likes & Dislikes: Fashion',
+                items: [
+                    'Basics Fashion',
+                    'Boho Fashion',
+                    'Country Fashion',
+                    'Hipster Fashion',
+                    'Outdoorsy Fashion',
+                    'Polished Fashion',
+                    'Preppy Fashion',
+                    'Rocker Fashion',
+                    'Streetwear Fashion'
+                ]
+            },
+            {
+                id: 'sims-preferencias-musica',
+                name: 'Likes & Dislikes: Music Genre',
+                items: [
+                    'Afrobeats Music',
+                    'Alternative Music',
+                    'Americana Music',
+                    'Backyard Music',
+                    'Baroque Music',
+                    'Batuu Music',
+                    'Blues Music',
+                    'Carnival Beats Music',
+                    'Classical Music',
+                    'Cottagecore Music',
+                    'DJ Booth Music',
+                    'Easy Listening Music',
+                    'Electronica Music',
+                    'Focus Music',
+                    'Hip Hop Music',
+                    'Island Music',
+                    'Japanese Folk Music',
+                    'Jazz Music',
+                    'Kids Radio Music',
+                    'Latin Music',
+                    'Latin Pop Music',
+                    'Lullabies Radio Music',
+                    'METAL MUSIC',
+                    'Nature Soundscapes',
+                    'New Age Music',
+                    'NuDisco Music',
+                    'Pop Music',
+                    'R&B Music',
+                    'Ranch Music',
+                    'Retro Music',
+                    'Romance Music',
+                    'S-Pop Music',
+                    'Singer Songwriter Music',
+                    'Soul Music',
+                    'Spooky Music',
+                    'Strange Tunes',
+                    'Summer Strut Music',
+                    'Tween Pop Music',
+                    'Waltz Music',
+                    'Winter Holiday Music',
+                    'World Music'
+                ]
+            },
+            {
+                id: 'sims-preferencias-personalidad',
+                name: 'Likes & Dislikes: Sim Characteristics',
+                items: [
+                    'Ambitionless Sims',
+                    'Argumentative Sims',
+                    'Artsy Sims',
+                    'Cerebral Sims',
+                    'Egotistical Sims',
+                    'Emotional Decision-Makers',
+                    'Family-Motivated Sims',
+                    'Funny Sims',
+                    'Hard-Working Sims',
+                    'High Energy Sims',
+                    'Homebody Sims',
+                    'Nature Enthusiasts',
+                    'Optimistic Sims',
+                    'Pessimistic Sims',
+                    'Pet Enthusiasts',
+                    'Rascals',
+                    'Romance Enthusiasts',
+                    'Spirited Sims'
+                ]
+            },
+            {
+                id: 'sims-atraccion-vida',
+                name: 'Turns-On & Turns-Off: Way of Life',
+                items: [
+                    'Academic',
+                    'Arts & Crafts',
+                    'Broke',
+                    'Career Minded',
+                    'Culinary',
+                    'Drink Making',
+                    'Engineering',
+                    'Health & Sports',
+                    'Highly Skilled',
+                    'Interpersonal',
+                    'Media & Technology',
+                    'Nature',
+                    'Performer',
+                    'Self-Employed',
+                    'Sense of Humor',
+                    'Slacker',
+                    'Taken',
+                    'Wealthy'
+                ]
+            },
+            {
+                id: 'sims-atraccion-caracteristicas',
+                name: 'Turns-On & Turns-Off: Characteristics',
+                items: [
+                    'Ambitionless',
+                    'Ambitious',
+                    'Argumentative',
+                    'Artsy',
+                    'Cerebral',
+                    'Clean',
+                    'Egotistical',
+                    'Emotional Decisión Makers',
+                    'Emotionally Immature',
+                    'Emotionally Mature',
+                    'Family Motivated',
+                    'Funny',
+                    'Hardworking',
+                    'High Energy',
+                    'Homebody',
+                    'Messy',
+                    'Nature Enthusiast',
+                    'Optimistic',
+                    'Pessimistic',
+                    'Pet Enthusiast',
+                    'Romance Enthusiasts',
+                    'Spirited'
+                ]
+            },
+            {
+                id: 'sims-atraccion-romance',
+                name: 'Turns-On & Turns-Off: Romance Styles',
+                items: [
+                    'Affection',
+                    'Flirting',
+                    'Gift Giving',
+                    'Physical Intimacy',
+                    'WooHoo'
+                ]
+            },
+            {
+                id: 'sims-atraccion-ropa',
+                name: 'Turns-On & Turns-Off: Fashion',
+                items: [
+                    'Basics',
+                    'Boho',
+                    'Country',
+                    'Hipster',
+                    'Outdoorsy',
+                    'Polished',
+                    'Preppy',
+                    'Rocker',
+                    'Streetwear'
+                ]
+            },
+            {
+                id: 'sims-dinamicas-familia',
+                name: 'Family Dynamics',
+                items: [
+                    'Close',
+                    'Distant',
+                    'Supportive',
+                    'Permissive',
+                    'Difficult',
+                    'Strict',
+                    'Jokesters'
+                ]
+            },
+            {
+                id: 'sims-dinamicas-romance',
+                name: 'Romance Dynamics',
+                items: [
+                    'Steamy',
+                    'Strained',
+                    'Unpredictable',
+                    'Wholesome'
+                ]
+            }
+        ];
+
+        /**
+         * ============================================================================
+         * PALETA DE COLORES FIJA Y ALTERNADA PARA LOS GAJOS DE LA RULETA
+         * ============================================================================
+         */
+        const WHEEL_PALETTE = [
+            '#FF8888',
+            '#FFCC88',
+            '#FFFF88',
+            '#88FF88',
+            '#88FFFF',
+            '#88CCFF',
+            '#8888FF',
+            '#CC88FF',
+            '#FF88FF'
+        ];
+
+        const PREFS_STORAGE_KEY = 'sims_randomizer_prefs_v1';
+
+        // Estado global de la aplicación
+        let state = {
+            lists: LISTAS_ADMIN,
+            activeListId: LISTAS_ADMIN.length > 0 ? LISTAS_ADMIN[0].id : null,
+            activeMode: 'wheel', // 'wheel' | 'quick'
+            soundEnabled: true,
+            darkMode: false
+        };
+
+        // Variables de física y animación de la ruleta
+        let currentAngle = 0;         // Ángulo actual en radianes
+        let angularVelocity = 0;      // Velocidad angular (rad/frame)
+        let isSpinning = false;
+        let isQuickPicking = false;
+        let lastTickIndex = -1;
+        let animationFrameId = null;
+
+        // Contexto de Audio Web API
+        let audioCtx = null;
+
+        // Referencias DOM
+        const canvas = document.getElementById('wheelCanvas');
+        const ctx = canvas.getContext('2d');
+        const wheelWrapper = document.getElementById('wheelWrapper');
+        const btnSpin = document.getElementById('btnSpin');
+        const btnQuickPick = document.getElementById('btnQuickPick');
+        const activeListTitle = document.getElementById('activeListTitle');
+        const readonlyItemsList = document.getElementById('readonlyItemsList');
+        const sidebarCountBadge = document.getElementById('sidebarCountBadge');
+
+        /**
+         * ------------------------------------------------------------------------
+         * 1. PREFERENCIAS DE USUARIO (TEMA, SONIDO Y LISTA SELECCIONADA)
+         * ------------------------------------------------------------------------
+         */
+        function loadPreferences() {
+            try {
+                const raw = localStorage.getItem(PREFS_STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed.activeListId && state.lists.some(l => l.id === parsed.activeListId)) {
+                        state.activeListId = parsed.activeListId;
+                    }
+                    if (parsed.activeMode === 'wheel' || parsed.activeMode === 'quick') {
+                        state.activeMode = parsed.activeMode;
+                    }
+                    state.soundEnabled = parsed.soundEnabled !== undefined ? parsed.soundEnabled : true;
+                    state.darkMode = Boolean(parsed.darkMode);
+                    return;
+                }
+            } catch (e) {
+                console.error('Error leyendo preferencias:', e);
+            }
+
+            state.darkMode = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        }
+
+        function savePreferences() {
+            try {
+                localStorage.setItem(PREFS_STORAGE_KEY, JSON.stringify({
+                    activeListId: state.activeListId,
+                    activeMode: state.activeMode,
+                    soundEnabled: state.soundEnabled,
+                    darkMode: state.darkMode
+                }));
+            } catch (e) {
+                console.error('Error guardando preferencias:', e);
+            }
+        }
+
+        function getActiveList() {
+            let found = state.lists.find(l => l.id === state.activeListId);
+            if (!found && state.lists.length > 0) {
+                found = state.lists[0];
+                state.activeListId = found.id;
+            }
+            return found;
+        }
+
+        /**
+         * ------------------------------------------------------------------------
+         * 2. SINTETIZADOR DE SONIDOS (WEB AUDIO API)
+         * ------------------------------------------------------------------------
+         */
+        function initAudio() {
+            if (!audioCtx) {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (AudioContextClass) {
+                    audioCtx = new AudioContextClass();
+                }
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function playTickSound() {
+            if (!state.soundEnabled) return;
+            initAudio();
+            if (!audioCtx) return;
+
+            try {
+                const now = audioCtx.currentTime;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(620, now);
+                osc.frequency.exponentialRampToValueAtTime(180, now + 0.045);
+
+                gain.gain.setValueAtTime(0.18, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
+
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                osc.start(now);
+                osc.stop(now + 0.05);
+            } catch (e) {
+                // Ignorar
+            }
+        }
+
+        function playWinFanfare() {
+            if (!state.soundEnabled) return;
+            initAudio();
+            if (!audioCtx) return;
+
+            try {
+                const notes = [523.25, 659.25, 783.99, 1046.50];
+                const now = audioCtx.currentTime;
+
+                notes.forEach((freq, idx) => {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+
+                    osc.type = 'sine';
+                    const startTime = now + idx * 0.09;
+                    const duration = idx === notes.length - 1 ? 0.55 : 0.25;
+
+                    osc.frequency.setValueAtTime(freq, startTime);
+                    gain.gain.setValueAtTime(0.001, startTime);
+                    gain.gain.linearRampToValueAtTime(0.22, startTime + 0.03);
+                    gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
+
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+
+                    osc.start(startTime);
+                    osc.stop(startTime + duration + 0.02);
+                });
+            } catch (e) {
+                // Ignorar
+            }
+        }
+
+        /**
+         * ------------------------------------------------------------------------
+         * 3. RENDERIZADO DE LA RULETA EN HTML5 CANVAS
+         * ------------------------------------------------------------------------
+         */
+        function resizeCanvas() {
+            const rect = wheelWrapper.getBoundingClientRect();
+            const size = Math.max(240, Math.floor(rect.width));
+            const dpr = window.devicePixelRatio || 1;
+
+            canvas.width = size * dpr;
+            canvas.height = size * dpr;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            drawWheel();
+        }
+
+        function drawWheel() {
+            const activeList = getActiveList();
+            const items = activeList ? activeList.items.filter(i => String(i).trim() !== '') : [];
+
+            const dpr = window.devicePixelRatio || 1;
+            const size = canvas.width / dpr;
+            const center = size / 2;
+            const radius = center - 8;
+
+            ctx.clearRect(0, 0, size, size);
+
+            // Anillo exterior decorativo
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(center, center, radius + 4, 0, Math.PI * 2);
+            ctx.fillStyle = state.darkMode ? '#262626' : '#e2e8f0';
+            ctx.fill();
+            ctx.restore();
+
+            if (items.length === 0) {
+                ctx.save();
+                ctx.beginPath();
+                ctx.arc(center, center, radius, 0, Math.PI * 2);
+                ctx.fillStyle = state.darkMode ? '#171717' : '#f8fafc';
+                ctx.fill();
+                ctx.lineWidth = 2;
+                ctx.strokeStyle = state.darkMode ? '#404040' : '#cbd5e1';
+                ctx.stroke();
+
+                ctx.fillStyle = state.darkMode ? '#a3a3a3' : '#64748b';
+                ctx.font = '600 15px Montserrat, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('No items in this list', center, center - 42);
+                ctx.restore();
+                return;
+            }
+
+            const numSlices = items.length;
+            const arcAngle = (Math.PI * 2) / numSlices;
+
+            for (let i = 0; i < numSlices; i++) {
+                const startAngle = currentAngle + i * arcAngle;
+                const endAngle = startAngle + arcAngle;
+
+                // Alternar estrictamente en orden por los 9 colores de WHEEL_PALETTE
+                const sliceColor = WHEEL_PALETTE[i % WHEEL_PALETTE.length];
+
+                // Dibujar sector
+                ctx.save();
+                ctx.beginPath();
+                ctx.moveTo(center, center);
+                ctx.arc(center, center, radius, startAngle, endAngle);
+                ctx.closePath();
+                ctx.fillStyle = sliceColor;
+                ctx.fill();
+
+                // Borde entre sectores
+                ctx.lineWidth = numSlices > 24 ? 1 : 2;
+                ctx.strokeStyle = state.darkMode ? '#262626' : '#ffffff';
+                ctx.stroke();
+                ctx.restore();
+
+                // Dibujar texto radial del gajo con alto contraste oscuro sobre fondo pastel
+                ctx.save();
+                ctx.translate(center, center);
+                ctx.rotate(startAngle + arcAngle / 2);
+
+                ctx.textAlign = 'right';
+                ctx.textBaseline = 'middle';
+                ctx.fillStyle = '#0f172a';
+
+                const fontSize = numSlices > 22 ? 10 : numSlices > 14 ? 12 : numSlices > 8 ? 14 : 15;
+                ctx.font = `700 ${fontSize}px Montserrat, sans-serif`;
+
+                // Halo sutil claro para nitidez máxima
+                ctx.shadowColor = 'rgba(255, 255, 255, 0.55)';
+                ctx.shadowBlur = 2;
+
+                const maxTextWidth = radius * 0.60;
+                let label = String(items[i]);
+                if (ctx.measureText(label).width > maxTextWidth) {
+                    while (label.length > 1 && ctx.measureText(label + '…').width > maxTextWidth) {
+                        label = label.slice(0, -1);
+                    }
+                    label += '…';
+                }
+
+                ctx.fillText(label, radius - 16, 0);
+                ctx.restore();
+            }
+        }
+
+        function getPointerIndex(itemsCount) {
+            if (itemsCount <= 0) return -1;
+            const twoPi = Math.PI * 2;
+            const arcAngle = twoPi / itemsCount;
+            const normalizedAngle = ((currentAngle % twoPi) + twoPi) % twoPi;
+            const pointerRelative = (twoPi - normalizedAngle) % twoPi;
+            return Math.floor(pointerRelative / arcAngle) % itemsCount;
+        }
+
+        /**
+         * ------------------------------------------------------------------------
+         * 4. MODO A: GIRO DE LA RULETA
+         * ------------------------------------------------------------------------
+         */
+        function spinWheel() {
+            if (isSpinning || isQuickPicking) return;
+            const activeList = getActiveList();
+            const validItems = activeList ? activeList.items.filter(i => String(i).trim() !== '') : [];
+
+            if (validItems.length < 2) {
+                showToast('The list needs at least 2 items to spin');
+                return;
+            }
+
+            initAudio();
+            isSpinning = true;
+            btnSpin.disabled = true;
+            btnSpin.classList.remove('spin-btn-idle');
+
+            angularVelocity = 0.38 + Math.random() * 0.25;
+            lastTickIndex = getPointerIndex(validItems.length);
+
+            let lastTime = performance.now();
+
+            function step(now) {
+                const dt = Math.min((now - lastTime) / 16.666, 2.5);
+                lastTime = now;
+
+                currentAngle += angularVelocity * dt;
+                const friction = Math.pow(0.985, dt);
+                angularVelocity *= friction;
+
+                const currentIndex = getPointerIndex(validItems.length);
+                if (currentIndex !== lastTickIndex) {
+                    playTickSound();
+                    lastTickIndex = currentIndex;
+                }
+
+                drawWheel();
+
+                if (angularVelocity < 0.0018) {
+                    isSpinning = false;
+                    angularVelocity = 0;
+                    btnSpin.disabled = false;
+                    btnSpin.classList.add('spin-btn-idle');
+
+                    const winnerIdx = getPointerIndex(validItems.length);
+                    announceWinner(validItems[winnerIdx], true);
+                } else {
+                    animationFrameId = requestAnimationFrame(step);
+                }
+            }
+
+            animationFrameId = requestAnimationFrame(step);
+        }
+
+        /**
+         * ------------------------------------------------------------------------
+         * 5. MODO B: BOTÓN ALEATORIO / SELECCIÓN RÁPIDA
+         * ------------------------------------------------------------------------
+         */
+        function showQuickResultBox() {
+            const box = document.getElementById('quickResultBox');
+            if (box.classList.contains('hidden')) {
+                box.classList.remove('hidden');
+                box.classList.add('flex');
+                requestAnimationFrame(() => {
+                    box.classList.remove('opacity-0', 'scale-95');
+                    box.classList.add('opacity-100', 'scale-100');
+                });
+            }
+        }
+
+        function resetQuickResultBox() {
+            const box = document.getElementById('quickResultBox');
+            const resultTextEl = document.getElementById('quickResultText');
+            box.classList.add('hidden', 'opacity-0', 'scale-95');
+            box.classList.remove('flex', 'opacity-100', 'scale-100');
+            resultTextEl.textContent = '';
+        }
+
+        function runQuickPick() {
+            if (isSpinning || isQuickPicking) return;
+            const activeList = getActiveList();
+            const validItems = activeList ? activeList.items.filter(i => String(i).trim() !== '') : [];
+
+            if (validItems.length === 0) {
+                showToast('This list has no available items');
+                return;
+            }
+
+            initAudio();
+            isQuickPicking = true;
+            btnQuickPick.disabled = true;
+
+            const resultTextEl = document.getElementById('quickResultText');
+            showQuickResultBox();
+
+            // Elegir ganador final de antemano con aleatoriedad uniforme
+            const finalWinner = validItems[Math.floor(Math.random() * validItems.length)];
+
+            // Breve animación de barajado/suspense (~900ms)
+            let steps = 0;
+            const totalSteps = 14;
+            const interval = setInterval(() => {
+                steps++;
+                const randomPreview = validItems[Math.floor(Math.random() * validItems.length)];
+                resultTextEl.textContent = randomPreview;
+                playTickSound();
+
+                if (steps >= totalSteps) {
+                    clearInterval(interval);
+                    resultTextEl.textContent = finalWinner;
+                    isQuickPicking = false;
+                    btnQuickPick.disabled = false;
+                    // En modo Quick Randomize no se abre modal, solo efectos y recuadro blanco
+                    announceWinner(finalWinner, false);
+                }
+            }, 65);
+        }
+
+        /**
+         * Cierra el modal de ganador de la ruleta de forma segura.
+         */
+        function closeWinnerModal() {
+            try {
+                const modal = document.getElementById('winnerModal');
+                if (!modal) return;
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            } catch (err) {
+                console.error('Error al cerrar el modal de ganador:', err);
+            }
+        }
+
+        /** Updates the active randomizer title and hint. */
+        function renderActiveListHeader() {
+            try {
+                const activeList = getActiveList();
+                if (activeList) {
+                    activeListTitle.textContent = activeList.name;
+                    const hintEl = document.getElementById('quickListNameHint');
+                    if (hintEl) hintEl.textContent = activeList.name;
+                } else {
+                    activeListTitle.textContent = 'No lists available';
+                }
+            } catch (err) {
+                console.error('Error updating active list title:', err);
+            }
+        }
+
+        /**
+         * Renderiza el panel lateral de solo lectura con los elementos de la lista activa.
+         */
+        function renderReadonlyItemsPanel() {
+            try {
+                const activeList = getActiveList();
+                const items = activeList ? activeList.items.filter(i => String(i).trim() !== '') : [];
+
+                sidebarCountBadge.textContent = String(items.length);
+                readonlyItemsList.innerHTML = '';
+
+                if (items.length === 0) {
+                    const emptyLi = document.createElement('li');
+                    emptyLi.className = 'py-6 text-center text-sm text-slate-400 dark:text-neutral-500';
+                    emptyLi.textContent = 'There are no items in this list.';
+                    readonlyItemsList.appendChild(emptyLi);
+                    return;
+                }
+
+                items.forEach((item) => {
+                    const li = document.createElement('li');
+                    li.className = 'py-2.5 px-2 text-sm font-medium text-slate-700 dark:text-neutral-200 break-words';
+                    li.textContent = String(item);
+                    readonlyItemsList.appendChild(li);
+                });
+            } catch (err) {
+                console.error('Error al renderizar la lista de elementos:', err);
+            }
+        }
+
+        /**
+         * Alterna la interfaz entre el modo Wheel y el modo Quick Randomize.
+         */
+        function applyModeUI() {
+            try {
+                const isWheel = state.activeMode === 'wheel';
+                const sectionWheel = document.getElementById('sectionWheelMode');
+                const sectionQuick = document.getElementById('sectionQuickMode');
+                const tabWheel = document.getElementById('tabModeWheel');
+                const tabQuick = document.getElementById('tabModeQuick');
+
+                if (isWheel) {
+                    sectionWheel.classList.remove('hidden');
+                    sectionWheel.classList.add('flex');
+                    sectionQuick.classList.add('hidden');
+                    sectionQuick.classList.remove('flex');
+
+                    tabWheel.className = 'py-2 px-3 rounded-lg bg-white dark:bg-neutral-700 text-slate-900 dark:text-white shadow-sm transition flex items-center justify-center gap-1.5';
+                    tabQuick.className = 'py-2 px-3 rounded-lg text-slate-500 dark:text-neutral-400 hover:text-slate-800 dark:hover:text-neutral-200 transition flex items-center justify-center gap-1.5';
+                    resizeCanvas();
+                } else {
+                    sectionQuick.classList.remove('hidden');
+                    sectionQuick.classList.add('flex');
+                    sectionWheel.classList.add('hidden');
+                    sectionWheel.classList.remove('flex');
+
+                    tabQuick.className = 'py-2 px-3 rounded-lg bg-white dark:bg-neutral-700 text-slate-900 dark:text-white shadow-sm transition flex items-center justify-center gap-1.5';
+                    tabWheel.className = 'py-2 px-3 rounded-lg text-slate-500 dark:text-neutral-400 hover:text-slate-800 dark:hover:text-neutral-200 transition flex items-center justify-center gap-1.5';
+                }
+            } catch (err) {
+                console.error('Error al cambiar de modo:', err);
+            }
+        }
+
+        function announceWinner(winnerText, openModal = true) {
+            playWinFanfare();
+
+            if (typeof confetti === 'function') {
+                confetti({
+                    particleCount: 90,
+                    spread: 70,
+                    origin: { y: 0.55 },
+                    colors: WHEEL_PALETTE
+                });
+            }
+
+            if (openModal) {
+                const modal = document.getElementById('winnerModal');
+                document.getElementById('winnerText').textContent = winnerText;
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            }
+        }
+
+        function applyThemeAndSoundUI() {
+            const htmlEl = document.documentElement;
+            if (state.darkMode) {
+                htmlEl.classList.add('dark');
+                document.getElementById('iconMoon').classList.add('hidden');
+                document.getElementById('iconSun').classList.remove('hidden');
+            } else {
+                htmlEl.classList.remove('dark');
+                document.getElementById('iconMoon').classList.remove('hidden');
+                document.getElementById('iconSun').classList.add('hidden');
+            }
+
+            if (state.soundEnabled) {
+                document.getElementById('iconSoundOn').classList.remove('hidden');
+                document.getElementById('iconSoundOff').classList.add('hidden');
+            } else {
+                document.getElementById('iconSoundOn').classList.add('hidden');
+                document.getElementById('iconSoundOff').classList.remove('hidden');
+            }
+        }
+
+        function syncAllUI() {
+            renderActiveListHeader();
+            renderReadonlyItemsPanel();
+            drawWheel();
+        }
+
+        let toastTimeout = null;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMessage').textContent = msg;
+            toast.classList.remove('opacity-0', 'translate-y-3');
+
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-3');
+            }, 2600);
+        }
+
+        /**
+         * ------------------------------------------------------------------------
+         * 8. EVENT LISTENERS E INICIALIZACIÓN
+         * ------------------------------------------------------------------------
+         */
+        function bindEvents() {
+            // Pestañas de modo: Wheel vs Quick Randomize
+            document.getElementById('tabModeWheel').addEventListener('click', () => {
+                if (isSpinning || isQuickPicking) return;
+                state.activeMode = 'wheel';
+                savePreferences();
+                applyModeUI();
+            });
+
+            document.getElementById('tabModeQuick').addEventListener('click', () => {
+                if (isSpinning || isQuickPicking) return;
+                state.activeMode = 'quick';
+                savePreferences();
+                applyModeUI();
+            });
+
+            // Spin wheel desde el botón central o haciendo clic directo en el canvas
+            btnSpin.addEventListener('click', spinWheel);
+            canvas.addEventListener('click', spinWheel);
+
+            // Selección rápida
+            btnQuickPick.addEventListener('click', runQuickPick);
+
+            // Atajos de teclado (Espacio para sortear o cerrar modal, Escape para cerrar modal)
+            window.addEventListener('keydown', (e) => {
+                const tag = document.activeElement.tagName;
+                if (e.code === 'Space' && tag !== 'SELECT' && tag !== 'BUTTON') {
+                    e.preventDefault();
+                    const winnerModalOpen = !document.getElementById('winnerModal').classList.contains('hidden');
+                    if (winnerModalOpen) {
+                        closeWinnerModal();
+                    } else if (state.activeMode === 'wheel') {
+                        spinWheel();
+                    } else {
+                        runQuickPick();
+                    }
+                } else if (e.code === 'Escape') {
+                    closeWinnerModal();
+                }
+            });
+
+            // Cerrar modal de ganador
+            document.getElementById('btnWinnerClose').addEventListener('click', closeWinnerModal);
+
+            // Toggle Sonido
+            document.getElementById('btnToggleSound').addEventListener('click', () => {
+                state.soundEnabled = !state.soundEnabled;
+                savePreferences();
+                applyThemeAndSoundUI();
+                if (state.soundEnabled) playTickSound();
+                showToast(state.soundEnabled ? 'Sonido activado' : 'Sonido silenciado');
+            });
+
+            // Toggle Tema Claro/Oscuro
+            document.getElementById('btnToggleTheme').addEventListener('click', () => {
+                state.darkMode = !state.darkMode;
+                savePreferences();
+                applyThemeAndSoundUI();
+                drawWheel();
+            });
+
+            // Open / close contact information popup
+            const contactModal = document.getElementById('contactModal');
+            const closeContactModal = () => {
+                contactModal.classList.add('hidden');
+                contactModal.classList.remove('flex');
+            };
+            // Delegated click handler so the contact button works regardless of page state.
+            document.addEventListener('click', (event) => {
+                const contactButton = event.target.closest('#btnContactInfo');
+                if (!contactButton) return;
+                contactModal.classList.remove('hidden');
+                contactModal.classList.add('flex');
+            });
+            document.getElementById('btnContactClose').addEventListener('click', closeContactModal);
+            contactModal.addEventListener('click', (event) => {
+                if (event.target === contactModal) closeContactModal();
+            });
+
+            // Redimensionado responsivo del Canvas
+            window.addEventListener('resize', () => {
+                if (state.activeMode === 'wheel') {
+                    resizeCanvas();
+                }
+            });
+        }
+
+        // Page navigation: welcome -> category groups -> selected list randomizer.
+        const categoryGroups = {
+            'Create a Sim': {
+                listNames: [
+                    'Aspirations',
+                    'Traits',
+                    'Infant Traits',
+                    'Toddler Traits',
+                    'Dog Traits',
+                    'Cat Traits',
+                    'Horse Traits',
+                    'Type of Sim'
+                ],
+                subgroups: [
+                    {
+                        title: 'Likes & Dislikes',
+                        listNames: [
+                            'Likes & Dislikes: Hobbies & Skills',
+                            'Likes & Dislikes: Conversation Topics',
+                            'Likes & Dislikes: Décor',
+                            'Likes & Dislikes: Fashion',
+                            'Likes & Dislikes: Music Genre',
+                            'Likes & Dislikes: Sim Characteristics'
+                        ]
+                    },
+                    {
+                        title: 'Turns-On & Turns-Off',
+                        listNames: [
+                            'Turns-On & Turns-Off: Way of Life',
+                            'Turns-On & Turns-Off: Characteristics',
+                            'Turns-On & Turns-Off: Romance Styles',
+                            'Turns-On & Turns-Off: Fashion'
+                        ]
+                    }
+                ]
+            },
+            'Gameplay': {
+                columns: [
+                    [
+                        'Worlds',
+                        'Careers',
+                        'After School Activities'
+                    ],
+                    [
+                        'Family Dynamics',
+                        'Romance Dynamics',
+                        'Cause of Death'
+                    ]
+                ]
+            }
+        };
+        function showPage(pageId) {
+            ['optionsPage','randomizerPage'].forEach(id => {
+                const el = document.getElementById(id);
+                el.classList.toggle('active', id === pageId);
+                el.style.display = id === pageId ? 'flex' : 'none';
+            });
+            const header = document.getElementById('globalHeader');
+            header.style.display = 'block';
+            const showRandomizerControls = pageId === 'randomizerPage';
+            document.getElementById('soundDivider').style.display = showRandomizerControls ? 'block' : 'none';
+            document.getElementById('soundControl').style.display = showRandomizerControls ? 'block' : 'none';
+            document.getElementById('btnContactInfo').style.display = showRandomizerControls ? 'block' : 'none';
+            if (pageId === 'randomizerPage') { syncAllUI(); applyModeUI(); setTimeout(resizeCanvas, 50); }
+        }
+        function openListById(listId) {
+            const list = state.lists.find(item => item.id === listId);
+            if (!list) return;
+            state.activeListId = list.id; currentAngle = 0; resetQuickResultBox(); savePreferences(); showPage('randomizerPage');
+        }
+        function renderOptionsCards() {
+            const holder = document.getElementById('optionsCards');
+            holder.innerHTML = '';
+
+            function createListButton(name) {
+                const list = state.lists.find(item => item.name === name);
+                if (!list) return null;
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.className = 'landing-card w-full text-left rounded-xl border border-[#DEDCD6] dark:border-neutral-800 bg-white dark:bg-neutral-900 px-5 py-4 font-bold text-slate-800 dark:text-neutral-100 transition-colors hover:bg-[#72C78B] hover:border-[#72C78B] hover:text-white dark:hover:bg-[#72C78B] dark:hover:text-white';
+                const displayName = name.startsWith('Likes & Dislikes: ')
+                    ? name.replace('Likes & Dislikes: ', '')
+                    : name.startsWith('Turns-On & Turns-Off: ')
+                        ? name.replace('Turns-On & Turns-Off: ', '')
+                        : name;
+                button.innerHTML = `<span>${displayName}</span>`;
+                button.addEventListener('click', () => openListById(list.id));
+                return button;
+            }
+
+            Object.entries(categoryGroups).forEach(([categoryName, group]) => {
+                const section = document.createElement('section');
+                section.className = 'w-full';
+                section.innerHTML = `<h3 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white mb-3 pb-2 border-b border-[#DEDCD6] dark:border-neutral-800">${categoryName}</h3>`;
+
+                if (group.listNames) {
+                    const mainGrid = document.createElement('div');
+                    mainGrid.className = 'grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6';
+                    group.listNames.forEach(name => {
+                        const button = createListButton(name);
+                        if (button) mainGrid.appendChild(button);
+                    });
+                    section.appendChild(mainGrid);
+                }
+
+                if (group.subgroups) {
+                    group.subgroups.forEach(subgroup => {
+                        const subgroupSection = document.createElement('div');
+                        subgroupSection.className = 'space-y-2 mb-6';
+                        subgroupSection.innerHTML = `<h4 class="text-sm font-extrabold uppercase tracking-wider text-slate-500 dark:text-neutral-400">${subgroup.title}</h4>`;
+                        const buttonGrid = document.createElement('div');
+                        buttonGrid.className = 'grid grid-cols-1 sm:grid-cols-2 gap-3';
+                        subgroup.listNames.forEach(name => {
+                            const button = createListButton(name);
+                            if (button) buttonGrid.appendChild(button);
+                        });
+                        subgroupSection.appendChild(buttonGrid);
+                        section.appendChild(subgroupSection);
+                    });
+                }
+
+                if (group.columns) {
+                    const columnsGrid = document.createElement('div');
+                    columnsGrid.className = 'grid grid-cols-1 sm:grid-cols-2 gap-3';
+                    group.columns.forEach(columnNames => {
+                        const column = document.createElement('div');
+                        column.className = 'flex flex-col gap-3';
+                        columnNames.forEach(name => {
+                            const button = createListButton(name);
+                            if (button) column.appendChild(button);
+                        });
+                        columnsGrid.appendChild(column);
+                    });
+                    section.appendChild(columnsGrid);
+                }
+
+                holder.appendChild(section);
+            });
+        }
+        document.getElementById('btnWelcomeContinue').addEventListener('click', () => { document.getElementById('welcomePage').classList.add('hidden'); });
+        renderOptionsCards();
+        showPage('optionsPage');
+        document.getElementById('btnBackOptions').addEventListener('click', () => { renderOptionsCards(); showPage('optionsPage'); });
+
+        // Arrancar aplicación
+        function initializeApp() {
+            loadPreferences();
+            applyThemeAndSoundUI();
+            bindEvents();
+            syncAllUI();
+            applyModeUI();
+        }
+        if (document.readyState === 'loading') {
+            window.addEventListener('DOMContentLoaded', initializeApp, { once: true });
+        } else {
+            initializeApp();
+        }
+    </script>
+</body>
+</html>
